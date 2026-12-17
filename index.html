@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishShield - Advanced Phishing URL Detector</title>
+    <meta name="description" content="Analyze URLs for phishing indicators, suspicious domains, typosquatting, homographs, and risk metrics using our advanced cybersecurity scanner.">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Google Fonts: Outfit for sleek typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i data-lucide="shield-alert" class="icon-glow"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>PHISH<span>SHIELD</span></h1>
+                    <span class="logo-subtitle">Real-time URL Threat Intelligence</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="theme-toggle" class="btn-icon" aria-label="Toggle Theme">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="app-main">
+            <!-- LEFT COLUMN: SCANNER & PRESETS & HISTORY -->
+            <section class="left-panel">
+                <!-- SCAN CARD -->
+                <div class="card glass scan-card">
+                    <div class="card-header">
+                        <i data-lucide="terminal"></i>
+                        <h2>Analyze suspicious link</h2>
+                    </div>
+                    <form id="scan-form" class="scan-form">
+                        <div class="input-group">
+                            <i data-lucide="link" class="input-icon"></i>
+                            <input 
+                                type="text" 
+                                id="url-input" 
+                                placeholder="Enter URL (e.g., login.paypal-verify-secure.com)" 
+                                autocomplete="off"
+                                required
+                            >
+                            <button type="button" id="clear-btn" class="btn-clear" title="Clear input">
+                                <i data-lucide="x"></i>
+                            </button>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" id="scan-btn" class="btn btn-primary">
+                                <i data-lucide="search"></i>
+                                <span>Scan URL</span>
+                            </button>
+                            <button type="button" id="reset-all-btn" class="btn btn-secondary">
+                                <i data-lucide="rotate-ccw"></i>
+                                <span>Reset Page</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- EXAMPLES / PRESETS CARD -->
+                <div class="card glass examples-card">
+                    <div class="card-header">
+                        <i data-lucide="info"></i>
+                        <h2>Quick-Scan Presets</h2>
+                    </div>
+                    <p class="section-desc">Click any of these sample links to test the heuristic scanner immediately:</p>
+                    <div class="preset-links">
+                        <button class="preset-btn safe" data-url="https://www.google.com">
+                            <span class="dot"></span>
+                            <span class="preset-name">Google (Legitimate)</span>
+                        </button>
+                        <button class="preset-btn suspicious" data-url="https://bit.ly/secure-update-ref-84">
+                            <span class="dot"></span>
+                            <span class="preset-name">bit.ly (Shortened link)</span>
+                        </button>
+                        <button class="preset-btn danger" data-url="http://paypa1-security-verification.xyz/login.php?user=admin">
+                            <span class="dot"></span>
+                            <span class="preset-name">paypa1...xyz (Homograph + HTTP)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- HISTORY CARD -->
+                <div class="card glass history-card">
+                    <div class="card-header">
+                        <i data-lucide="history"></i>
+                        <h2>Scan History</h2>
+                        <button id="clear-history-btn" class="btn-text-danger" title="Clear History">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                    </div>
+                    <div id="history-list" class="history-list">
+                        <!-- History items injected here via JS -->
+                        <div class="empty-history">
+                            <i data-lucide="history" class="muted-icon"></i>
+                            <p>No recent scans found</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: RESULTS & DETAILED BREAKDOWN -->
+            <section class="right-panel">
+                <!-- WELCOME STATE / EMPTY STATE -->
+                <div id="results-welcome" class="card glass results-welcome-card active">
+                    <div class="shield-pulse-container">
+                        <i data-lucide="shield-check" class="shield-pulse-icon"></i>
+                    </div>
+                    <h3>Ready for Threat Assessment</h3>
+                    <p>Enter a URL on the left panel or click a quick-scan preset to run a heuristic inspection. Our backend analyzes over 10 phishing factors including homographs, protocol encryption, and suspicious TLDs.</p>
+                </div>
+
+                <!-- LOADING STATE -->
+                <div id="results-loading" class="card glass results-loading-card">
+                    <div class="radar-container">
+                        <div class="radar-sweep"></div>
+                        <div class="radar-grid"></div>
+                        <div class="radar-center">
+                            <i data-lucide="shield-alert" class="radar-icon"></i>
+                        </div>
+                    </div>
+                    <h3>Conducting Security Assessment...</h3>
+                    <p id="loading-url" class="loading-url">Checking: https://...</p>
+                    <div class="loading-steps">
+                        <div class="loading-step active" id="step-dns">
+                            <span class="step-bullet"></span> Analyzing domain registry...
+                        </div>
+                        <div class="loading-step" id="step-heuristics">
+                            <span class="step-bullet"></span> Inspecting URL structure & homographs...
+                        </div>
+                        <div class="loading-step" id="step-tld">
+                            <span class="step-bullet"></span> Scoring risk parameters...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCAN RESULTS STATE -->
+                <div id="results-display" class="card glass results-display-card">
+                    <div class="results-top-bar">
+                        <span class="panel-tag"><i data-lucide="activity"></i> Scan Report</span>
+                        <button id="copy-report-btn" class="btn btn-secondary btn-sm">
+                            <i data-lucide="copy"></i>
+                            <span>Copy Results</span>
+                        </button>
+                    </div>
+
+                    <!-- RISK OVERVIEW CONTAINER -->
+                    <div class="risk-overview">
+                        <div class="score-container">
+                            <svg class="score-ring" width="160" height="160">
+                                <circle class="score-ring-bg" stroke="rgba(255,255,255,0.05)" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"/>
+                                <circle id="score-ring-progress" class="score-ring-progress" stroke="#00f0ff" stroke-width="12" stroke-linecap="round" fill="transparent" r="70" cx="80" cy="80" stroke-dasharray="439.8" stroke-dashoffset="439.8"/>
+                            </svg>
+                            <div class="score-text">
+                                <span id="risk-score-value" class="score-value">0</span>
+                                <span class="score-label">RISK SCORE</span>
+                            </div>
+                        </div>
+
+                        <div class="classification-details">
+                            <div id="risk-badge" class="risk-badge safe">
+                                <span class="badge-dot"></span>
+                                <span id="risk-badge-text">Safe</span>
+                            </div>
+                            <p class="scanned-url-label">Scanned URL:</p>
+                            <div class="scanned-url-wrapper">
+                                <span id="scanned-url-text" class="scanned-url-text">https://example.com</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BREAKDOWN TABS / SECTIONS -->
+                    <div class="results-details">
+                        <div class="details-section">
+                            <h3><i data-lucide="list-checks"></i> Heuristic Breakdown</h3>
+                            <div id="breakdown-list" class="breakdown-list">
+                                <!-- Checks injected dynamically here -->
+                            </div>
+                        </div>
+
+                        <div class="details-section">
+                            <h3><i data-lucide="alert-octagon"></i> Security Recommendations</h3>
+                            <ul id="recommendations-list" class="recommendations-list">
+                                <!-- Recommendations injected dynamically here -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <div class="footer-author">
+                    <i data-lucide="terminal" class="footer-icon"></i>
+                    <span>Crafted by <strong>BakarCipher</strong></span>
+                </div>
+                <div class="footer-copyright">
+                    <span>&copy; 2026 All Rights Reserved</span>
+                </div>
+                <div class="footer-link-wrapper">
+                    <a class="footer-link" href="https://www.linkedin.com/in/bakarcipher/" target="_blank" rel="noopener noreferrer" aria-label="BakarCipher on LinkedIn (opens in a new tab)">
+                        <i data-lucide="linkedin" aria-hidden="true"></i>
+                        <span>LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-background-glow"></div>
+        </footer>
+    </div>
+
+    <!-- MAIN CLIENT LOGIC -->
+    <script src="script.js"></script>
+</body>
+</html>

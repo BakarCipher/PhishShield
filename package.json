@@ -1,0 +1,22 @@
+{
+  "name": "phishing-url-detector",
+  "version": "1.0.0",
+  "description": "A modern, responsive Phishing URL Detector web application with Node.js and Express.js backend and HTML/CSS/JS frontend.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "phishing",
+    "security",
+    "cybersecurity",
+    "url-detector",
+    "express"
+  ],
+  "author": "Malik Abubakar Ali",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
